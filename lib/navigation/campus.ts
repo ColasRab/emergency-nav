@@ -20,7 +20,7 @@ export type CampusBuildings = Record<
  * Local +Z is the front walkway. Campus +Z points down the displayed plan.
  */
 export const campusPlacement = {
-  admin: { dx: -13, dz: -10, rotationDeg: 90, scale: 1 },
+  admin: { dx: -2, dz: -10, rotationDeg: 90, scale: 1 },
   ynares: { dx: 13, dz: 30, rotationDeg: 145, scale: 1 },
 } as const;
 export const campusRoadWidth = 6;
@@ -53,12 +53,44 @@ export const campusWaypoints: LocationPoint[] = [
     nodeId: 900006,
   },
   {
-    id: "campus:admin-junction",
-    label: "Admin outdoor junction",
+    id: "campus:admin-upper-passage",
+    label: "Admin upper road passage",
     buildingId: "campus",
     floor: 0,
-    model: [3, -10],
+    model: toCampus("admin", [5.9, 5]),
+    nodeId: 900011,
+  },
+  {
+    id: "campus:admin-upper-corner",
+    label: "Around Admin upper lobby corner",
+    buildingId: "campus",
+    floor: 0,
+    model: toCampus("admin", [5.9, 7.25]),
+    nodeId: 900012,
+  },
+  {
+    id: "campus:admin-junction",
+    label: "Admin entrance approach",
+    buildingId: "campus",
+    floor: 0,
+    model: toCampus("admin", [0, 7.25]),
     nodeId: 900003,
+  },
+  {
+    id: "campus:admin-lower-corner",
+    label: "Around Admin lower lobby corner",
+    buildingId: "campus",
+    floor: 0,
+    model: toCampus("admin", [-5.9, 7.25]),
+    nodeId: 900013,
+  },
+  {
+    id: "campus:admin-lower-passage",
+    label: "Admin lower road passage",
+    buildingId: "campus",
+    floor: 0,
+    model: toCampus("admin", [-5.9, 5]),
+    nodeId: 900014,
   },
   {
     id: "campus:courtyard",
@@ -112,14 +144,14 @@ export const campusWaypoints: LocationPoint[] = [
 export function toCampus(id: BuildingId, p: Vec2): Vec2 {
   return applySimilarity(p, campusPlacement[id]);
 }
-/** Road surface follows Ynares' front edge. Its central lobby occupies part of
- * the surface; the walking waypoints above go around the lobby's outside edge.
- * Local Z=2 is the corridor front, Z=6.5 is the lobby tip in this room model.
+/** Both front edges meet the road. The lobby projections occupy part of its
+ * surface; walking waypoints skirt their outside edges before entering.
+ * Local Z=2 is the corridor front, Z=6.5 is the lobby tip in both room models.
  */
 export const campusRoadPoints: Vec2[] = [
-  ...campusWaypoints
-    .slice(0, campusWaypoints.findIndex((p) => p.nodeId === 900008) + 1)
-    .map((p) => p.model),
+  ...[900001, 900002, 900006, 900004, 900007, 900008].map(
+    (nodeId) => campusWaypoints.find((p) => p.nodeId === nodeId)!.model,
+  ),
   toCampus("ynares", [14, 5]),
   toCampus("ynares", [-16, 5]),
 ];

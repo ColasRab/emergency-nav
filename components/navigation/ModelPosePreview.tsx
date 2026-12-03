@@ -12,7 +12,6 @@ import {
   campusRoadWidth,
   campusRoadPoints,
   fromCampus,
-  campusApproach,
 } from "@/lib/navigation/campus";
 import type { CampusView } from "./CampusMiniMap";
 
@@ -254,20 +253,6 @@ export default function ModelPosePreview({
         b: fromCampus(campus.active, p),
         width: campusRoadWidth,
       }));
-      for (const id of ["admin"] as const) {
-        const entrance = campus.buildings[id].graph.exits.find(
-          (n) => campus.buildings[id].graph.nodes[n]?.[2] === 0,
-        );
-        if (entrance !== undefined)
-          roadSegments.push({
-            a: [graph.nodes[entrance][0], graph.nodes[entrance][1]],
-            b: [
-              graph.nodes[campusApproach[id]][0],
-              graph.nodes[campusApproach[id]][1],
-            ],
-            width: 2.5,
-          });
-      }
       for (const { a, b, width } of roadSegments) {
         const length = Math.hypot(b[0] - a[0], b[1] - a[1]),
           walk = new THREE.Mesh(

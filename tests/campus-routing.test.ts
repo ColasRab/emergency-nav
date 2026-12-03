@@ -38,64 +38,67 @@ const buildings: CampusBuildings = {
   entry = campusWaypoints[0];
 
 describe("combined campus navigation", () => {
-  it("places Ynares against the road edge with its lobby projecting into the road", () => {
-    const a = campusRoadPoints.at(-2)!,
-      b = campusRoadPoints.at(-1)!,
-      distance = (p: [number, number]) => {
-        const vx = b[0] - a[0],
-          vz = b[1] - a[1],
-          t = Math.max(
-            0,
-            Math.min(
-              1,
-              ((p[0] - a[0]) * vx + (p[1] - a[1]) * vz) / (vx * vx + vz * vz),
-            ),
-          );
-        return Math.hypot(p[0] - a[0] - t * vx, p[1] - a[1] - t * vz);
-      },
-      d = buildings.ynares.config.layoutDimensions!;
-    expect(distance(toCampus("ynares", [-10, d.corridorDepth]))).toBeCloseTo(
-      campusRoadWidth / 2,
-      8,
-    );
-    expect(
-      distance(toCampus("ynares", [0, d.corridorDepth + d.projectionDepth])),
-    ).toBeLessThan(campusRoadWidth / 2);
-    expect(distance(toCampus("ynares", [0, 0]))).toBeGreaterThan(
-      campusRoadWidth / 2,
-    );
-  });
-  it("routes around the Ynares lobby footprint before entering through its open front", () => {
-    const d = buildings.ynares.config.layoutDimensions!,
-      lobby: [number, number, number, number] = [
-        -d.projectionWidth / 2,
-        d.corridorDepth,
-        d.projectionWidth / 2,
-        d.corridorDepth + d.projectionDepth,
-      ];
-    expect(
-      crossesRect(
-        fromCampus("ynares", campusRoadPoints.at(-2)!),
-        fromCampus("ynares", campusRoadPoints.at(-1)!),
-        lobby,
-      ),
-    ).toBe(true);
-    for (let i = 1; i < campusWaypoints.length; i++)
+  for (const id of ["admin", "ynares"] as const) {
+    const roadStart =
+        id === "admin" ? campusRoadPoints[2] : campusRoadPoints.at(-2)!,
+      roadEnd = id === "admin" ? campusRoadPoints[3] : campusRoadPoints.at(-1)!;
+    it(`places ${id} against the road edge with its lobby projecting into the road`, () => {
+      const a = roadStart,
+        b = roadEnd,
+        distance = (p: [number, number]) => {
+          const vx = b[0] - a[0],
+            vz = b[1] - a[1],
+            t = Math.max(
+              0,
+              Math.min(
+                1,
+                ((p[0] - a[0]) * vx + (p[1] - a[1]) * vz) / (vx * vx + vz * vz),
+              ),
+            );
+          return Math.hypot(p[0] - a[0] - t * vx, p[1] - a[1] - t * vz);
+        },
+        d = buildings[id].config.layoutDimensions!;
+      expect(distance(toCampus(id, [-10, d.corridorDepth]))).toBeCloseTo(
+        campusRoadWidth / 2,
+        8,
+      );
       expect(
-        crossesRect(
-          fromCampus("ynares", campusWaypoints[i - 1].model),
-          fromCampus("ynares", campusWaypoints[i].model),
-          lobby,
-        ),
-      ).toBe(false);
-    const approach = fromCampus(
-      "ynares",
-      campusWaypoints.find((p) => p.nodeId === 900005)!.model,
-    );
-    expect(approach[0]).toBeCloseTo(0, 8);
-    expect(approach[1]).toBeGreaterThan(lobby[3] + 0.5);
-    expect(approach[1]).toBeLessThan(d.corridorDepth + campusRoadWidth - 0.5);
-  });
+        distance(toCampus(id, [0, d.corridorDepth + d.projectionDepth])),
+      ).toBeLessThan(campusRoadWidth / 2);
+      expect(distance(toCampus(id, [0, 0]))).toBeGreaterThan(
+        campusRoadWidth / 2,
+      );
+    });
+    it(`routes around the ${id} lobby footprint before entering through its open front`, () => {
+      const d = buildings[id].config.layoutDimensions!,
+        lobby: [number, number, number, number] = [
+          -d.projectionWidth / 2,
+          d.corridorDepth,
+          d.projectionWidth / 2,
+          d.corridorDepth + d.projectionDepth,
+        ];
+      expect(
+        crossesRect(fromCampus(id, roadStart), fromCampus(id, roadEnd), lobby),
+      ).toBe(true);
+      for (let i = 1; i < campusWaypoints.length; i++)
+        expect(
+          crossesRect(
+            fromCampus(id, campusWaypoints[i - 1].model),
+            fromCampus(id, campusWaypoints[i].model),
+            lobby,
+          ),
+        ).toBe(false);
+      const approach = fromCampus(
+        id,
+        campusWaypoints.find(
+          (p) => p.nodeId === (id === "admin" ? 900003 : 900005),
+        )!.model,
+      );
+      expect(approach[0]).toBeCloseTo(0, 8);
+      expect(approach[1]).toBeGreaterThan(lobby[3] + 0.5);
+      expect(approach[1]).toBeLessThan(d.corridorDepth + campusRoadWidth - 0.5);
+    });
+  }
   it("matches the sketch: vertical Admin left of the road, upper entrance, lower bend and diagonal Ynares", () => {
     const top = toCampus("admin", [18, 0]),
       bottom = toCampus("admin", [-18, 0]),
