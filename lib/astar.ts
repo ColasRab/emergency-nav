@@ -27,6 +27,8 @@ export type NavGraph = {
   calibrationAnchors?: Record<string, { nodeId: number; floor: number }>;
   /** Temporary model waypoints inherit hazards reported at their original room node. */
   nodeAliases?: Record<string, number[]>;
+  /** Campus routes retain each node's building; null means an outdoor waypoint. */
+  nodeBuildings?: Record<string, "admin" | "ynares" | null>;
 };
 
 export type AstarResult = {

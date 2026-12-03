@@ -15,6 +15,12 @@ export function hazardTouchesEdge(
   const a = graph.nodes[from],
     b = graph.nodes[to];
   if (!a || !b || !(a[2] === h.floor || b[2] === h.floor)) return false;
+  if (
+    graph.nodeBuildings &&
+    graph.nodeBuildings[from] !== h.buildingId &&
+    graph.nodeBuildings[to] !== h.buildingId
+  )
+    return false;
   const matches = (reported: number, actual: number) =>
     reported === actual || !!graph.nodeAliases?.[actual]?.includes(reported);
   if (h.edge)
@@ -92,8 +98,16 @@ export function routeWithHazards(
   config: BuildingConfig,
   now: number,
   previous: number[] | null = null,
+  configs: BuildingConfig[] = [config],
 ): HazardRoute {
-  const normal = hazardCostModifier(graph, hazards, config, now),
+  const combinedModifier = (fallback = false): CostModifier => {
+    const modifiers = configs.map((c) =>
+      hazardCostModifier(graph, hazards, c, now, fallback),
+    );
+    return (from, to, floor) =>
+      modifiers.reduce((cost, modify) => cost * modify(from, to, floor), 1);
+  };
+  const normal = combinedModifier(),
     next = astar(graph, start, goalIds, undefined, normal);
   if (!next.path) {
     const fallback = astar(
@@ -101,7 +115,7 @@ export function routeWithHazards(
       start,
       goalIds,
       undefined,
-      hazardCostModifier(graph, hazards, config, now, true),
+      combinedModifier(true),
     );
     return {
       ...fallback,
@@ -109,7 +123,7 @@ export function routeWithHazards(
       hazardIds: hazards
         .filter(
           (h) =>
-            h.buildingId === config.id &&
+            configs.some((c) => c.id === h.buildingId) &&
             isActive(h, now) &&
             h.severity === 3 &&
             fallback.path?.some(

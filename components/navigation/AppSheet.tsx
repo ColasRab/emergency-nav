@@ -5,10 +5,12 @@ export default function AppSheet({
   title,
   children,
   onClose,
+  className = "",
 }: {
   title: string;
   children: React.ReactNode;
   onClose: () => void;
+  className?: string;
 }) {
   const panel = useRef<HTMLElement>(null),
     titleId = useId(),
@@ -57,7 +59,7 @@ export default function AppSheet({
     >
       <section
         ref={panel}
-        className="app-sheet"
+        className={`app-sheet ${className}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

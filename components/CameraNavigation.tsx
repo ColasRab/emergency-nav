@@ -11,6 +11,7 @@ import {
   projectModelRoute,
 } from "@/lib/navigation/modelView";
 import NavigationMiniMap from "./navigation/NavigationMiniMap";
+import CampusMiniMap, { type CampusView } from "./navigation/CampusMiniMap";
 import {
   instructionText,
   nextInstruction,
@@ -45,6 +46,7 @@ export default function CameraNavigation({
   locationConfirmed = false,
   positionUncertaintyModelUnits,
   destination,
+  campus,
 }: {
   graph: NavGraph;
   path: number[] | null;
@@ -69,6 +71,7 @@ export default function CameraNavigation({
   locationConfirmed?: boolean;
   positionUncertaintyModelUnits?: number;
   destination?: LocationPoint | null;
+  campus?: CampusView;
 }) {
   const video = useRef<HTMLVideoElement>(null),
     stream = useRef<MediaStream | null>(null),
@@ -83,7 +86,8 @@ export default function CameraNavigation({
     [cameraError, setCameraError] = useState(false),
     [pendingCamera, setPendingCamera] = useState(false),
     [expanded, setExpanded] = useState(false),
-    [viewportSize, setViewportSize] = useState({ width: 1000, height: 600 });
+    [viewportSize, setViewportSize] = useState({ width: 1000, height: 600 }),
+    [localMap, setLocalMap] = useState(false);
   useEffect(() => {
     alive.current = true;
     return () => {
@@ -215,15 +219,32 @@ export default function CameraNavigation({
       ? normalizeSignedDegrees(target.bearing - compassHeading - headingOffset)
       : null;
   const place = useMemo(
-    () =>
-      describeModelPlace(
+    () => ({
+      ...describeModelPlace(
         config,
         graphPosition,
         currentFloor,
         graph,
         1 / modelPerMeter,
       ),
-    [config, graphPosition, currentFloor, graph, modelPerMeter],
+      ...(campus?.outdoorNodeId != null
+        ? {
+            title: graph.zones[campus.outdoorNodeId]?.label ?? "Campus walkway",
+            region: "Outdoor confirmed point",
+            room: undefined,
+            distances: "",
+            floor: "Ground level",
+          }
+        : {}),
+    }),
+    [
+      config,
+      graphPosition,
+      currentFloor,
+      graph,
+      modelPerMeter,
+      campus?.outdoorNodeId,
+    ],
   );
   const modelHeading =
     compassHeading !== null && (!modelBased || modelAligned)
@@ -341,6 +362,7 @@ export default function CameraNavigation({
             floor={currentFloor}
             position={place.position}
             heading={modelHeading}
+            campus={campus}
           />
         )}
         <video
@@ -383,20 +405,50 @@ export default function CameraNavigation({
             ))}
           </svg>
         )}
-        <NavigationMiniMap
-          config={config}
-          graph={graph}
-          path={path}
-          floor={currentFloor}
-          place={
-            positionUncertaintyModelUnits !== undefined
-              ? { ...place, room: undefined }
-              : place
-          }
-          heading={modelHeading}
-          uncertainty={positionUncertaintyModelUnits}
-          destination={destination}
-        />
+        {campus && !localMap ? (
+          <CampusMiniMap
+            campus={campus}
+            graph={graph}
+            path={path}
+            floor={currentFloor}
+            position={place.position}
+            heading={modelHeading}
+            uncertainty={positionUncertaintyModelUnits}
+            destination={destination}
+            onZoomLocal={() => setLocalMap(true)}
+          />
+        ) : (
+          <>
+            <NavigationMiniMap
+              config={config}
+              graph={graph}
+              path={path}
+              floor={currentFloor}
+              place={
+                positionUncertaintyModelUnits !== undefined
+                  ? { ...place, room: undefined }
+                  : place
+              }
+              heading={modelHeading}
+              uncertainty={positionUncertaintyModelUnits}
+              destination={
+                destination &&
+                destination.buildingId &&
+                destination.buildingId !== config.id
+                  ? null
+                  : destination
+              }
+            />
+            {campus && (
+              <button
+                className="back-to-campus"
+                onClick={() => setLocalMap(false)}
+              >
+                Whole campus
+              </button>
+            )}
+          </>
+        )}
         <div className="camera-hud-actions">
           <span className={`camera-mode-badge ${live ? "live" : ""}`}>
             <i />
@@ -494,7 +546,8 @@ export default function CameraNavigation({
               : place.region}
           </span>
           <span className="estimated-place-floor">
-            {place.floor} · {config.name}
+            {place.floor} ·{" "}
+            {campus?.outdoorNodeId != null ? "Campus" : config.name}
           </span>
           {place.distances && positionUncertaintyModelUnits === undefined && (
             <small>{place.distances} · estimated</small>
@@ -506,13 +559,18 @@ export default function CameraNavigation({
                 : "From last location update")}
           </div>
           {onConfirmWaypoint && (
-            <button
-              className="hud-confirm"
-              onClick={onConfirmWaypoint}
-              title={nextWaypointLabel}
-            >
-              Reached next point <span aria-hidden="true">→</span>
-            </button>
+            <>
+              <small className="next-waypoint-label">
+                Next: {nextWaypointLabel ?? "modeled waypoint"}
+              </small>
+              <button
+                className="hud-confirm"
+                onClick={onConfirmWaypoint}
+                title={nextWaypointLabel}
+              >
+                Reached next point <span aria-hidden="true">→</span>
+              </button>
+            </>
           )}
         </section>
       </div>

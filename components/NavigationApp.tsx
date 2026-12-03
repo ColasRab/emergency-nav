@@ -6,11 +6,25 @@ import HazardReport from "./HazardReport";
 import HazardList from "./HazardList";
 import AppSheet from "./navigation/AppSheet";
 import LocationChooser from "./navigation/LocationChooser";
+import CampusLocationChooser from "./navigation/CampusLocationChooser";
 import DestinationChooser from "./navigation/DestinationChooser";
 import GpsLocationSetup from "./navigation/GpsLocationSetup";
 import { useBuildingData } from "@/lib/clientData";
-import { floorLabel, type BuildingId } from "@/lib/buildings";
+import {
+  floorLabel,
+  type BuildingId,
+  type BuildingConfig,
+} from "@/lib/buildings";
 import { pointRouteGraph } from "@/lib/navigation/pointRoute";
+import {
+  campusRouteGraph,
+  campusPlacement,
+  campusWaypoints,
+  betweenBuildings,
+  fromCampus,
+  localModelConfig,
+  type CampusBuildings,
+} from "@/lib/navigation/campus";
 import {
   applySimilarity,
   normalizeSignedDegrees,
@@ -42,7 +56,9 @@ export default function NavigationApp() {
     [id, setId] = useState<BuildingId>("ynares"),
     [floor, setFloor] = useState(1),
     { config, graph, error } = id === "admin" ? admin : ynares,
-    store = useHazards(id),
+    adminHazards = useHazards("admin"),
+    ynaresHazards = useHazards("ynares"),
+    store = id === "admin" ? adminHazards : ynaresHazards,
     compass = useCompass();
   const [sheet, setSheet] = useState<
       "location" | "destination" | "gps" | "reports" | "more" | null
@@ -60,9 +76,28 @@ export default function NavigationApp() {
     [fallbackFacing, setFallbackFacing] = useState(180),
     [lastPointId, setLastPointId] = useState<string | undefined>(),
     [destination, setDestination] = useState<LocationPoint | null>(null),
+    [outdoorNodeId, setOutdoorNodeId] = useState<number | null>(null),
     [navigating, setNavigating] = useState(false),
     [voiceEvent, setVoiceEvent] = useState<VoiceEvent | null>(null),
     [now, setNow] = useState(Date.now());
+  const buildings = useMemo<CampusBuildings | null>(
+    () =>
+      admin.config && admin.graph && ynares.config && ynares.graph
+        ? {
+            admin: { config: admin.config, graph: admin.graph },
+            ynares: { config: ynares.config, graph: ynares.graph },
+          }
+        : null,
+    [admin.config, admin.graph, ynares.config, ynares.graph],
+  );
+  const viewConfig = useMemo(
+    () => (config && buildings ? localModelConfig(config) : config),
+    [config, buildings],
+  );
+  const campusHazards = useMemo(
+    () => [...adminHazards.hazards, ...ynaresHazards.hazards],
+    [adminHazards.hazards, ynaresHazards.hazards],
+  );
   const watch = useRef<number | null>(null),
     alignmentRequestedAt = useRef(0),
     watchEpoch = useRef(0),
@@ -135,10 +170,28 @@ export default function NavigationApp() {
   );
   const endpoints = useMemo(
     () =>
-      graph && config
-        ? pointRouteGraph(graph, config, modelPoint, floor, destination)
-        : null,
-    [graph, config, modelPoint, floor, destination],
+      buildings
+        ? campusRouteGraph(
+            buildings,
+            id,
+            modelPoint,
+            floor,
+            destination,
+            outdoorNodeId,
+          )
+        : graph && config
+          ? pointRouteGraph(graph, config, modelPoint, floor, destination)
+          : null,
+    [
+      graph,
+      config,
+      buildings,
+      id,
+      modelPoint,
+      floor,
+      destination,
+      outdoorNodeId,
+    ],
   );
   const routeGraph = endpoints?.graph ?? graph,
     nodeId = endpoints?.startId ?? null,
@@ -154,26 +207,29 @@ export default function NavigationApp() {
             routeGraph,
             nodeId,
             [destinationId],
-            store.hazards,
+            campusHazards,
             config,
             now,
             previousPath.current,
+            buildings
+              ? Object.values(buildings).map((b) => b.config)
+              : [config],
           )
         : null,
-    [routeGraph, config, nodeId, destinationId, store.hazards, now],
+    [routeGraph, config, buildings, nodeId, destinationId, campusHazards, now],
   );
   useEffect(() => {
     previousPath.current = result?.path ?? null;
   }, [result]);
   const instruction = useMemo(
     () =>
-      routeGraph && config && estimate && result?.path && !result.fallback
+      routeGraph && viewConfig && estimate && result?.path && !result.fallback
         ? nextInstruction(
             routeGraph,
             result.path,
-            estimate.position,
+            buildings ? modelPoint! : estimate.position,
             floor,
-            config,
+            viewConfig,
             heading,
             "model",
             1,
@@ -183,6 +239,9 @@ export default function NavigationApp() {
     [
       routeGraph,
       config,
+      viewConfig,
+      buildings,
+      modelPoint,
       estimate,
       result?.path,
       result?.fallback,
@@ -190,7 +249,7 @@ export default function NavigationApp() {
       heading,
     ],
   );
-  const hazardRevision = store.hazards
+  const hazardRevision = campusHazards
     .map((h) => `${h.id}:${h.severity}:${h.confirmations}:${h.expiresAt}`)
     .sort()
     .join("|");
@@ -220,10 +279,11 @@ export default function NavigationApp() {
     targetFloor: number,
     source: "manual" | "gps" = "manual",
     uncertainty = 0,
+    targetConfig: BuildingConfig | null = config,
   ) {
-    if (!config) return;
+    if (!targetConfig) return;
     setEstimate({
-      position: modelPointToGraph(config, point),
+      position: modelPointToGraph(targetConfig, point),
       floor: targetFloor,
       uncertaintyM: uncertainty,
       timestamp: Date.now(),
@@ -235,7 +295,20 @@ export default function NavigationApp() {
   }
   function chooseLocation(point: LocationPoint, facing: number) {
     stopGps();
-    putAt(point.model, point.floor);
+    const target =
+        point.buildingId === "campus" ? id : (point.buildingId ?? id),
+      targetConfig = buildings?.[target].config ?? config,
+      outdoor = point.buildingId === "campus";
+    if (target !== id) setId(target);
+    setOutdoorNodeId(outdoor ? (point.nodeId ?? null) : null);
+    putAt(
+      outdoor ? fromCampus(target, point.model) : point.model,
+      point.floor,
+      "manual",
+      0,
+      targetConfig,
+    );
+    if (outdoor) facing += campusPlacement[target].rotationDeg;
     setFloor(point.floor);
     setLastPointId(point.id);
     setFallbackFacing(facing);
@@ -252,6 +325,12 @@ export default function NavigationApp() {
     void compass.enable();
   }
   function startGps(chosen = calibration, targetFloor = floor) {
+    if (outdoorNodeId !== null) {
+      setMessage(
+        "Outdoor waypoints use confirmed points on the estimated campus plan. Set an indoor location to use floor GPS calibration.",
+      );
+      return;
+    }
     if (!config || !graph || !chosen) {
       setNavigating(false);
       setSheet("gps");
@@ -369,6 +448,7 @@ export default function NavigationApp() {
       );
     }
     setCalibration(next);
+    setOutdoorNodeId(null);
     setManualOffset(null);
     alignmentRequestedAt.current = Date.now();
     setPendingFacing(facing);
@@ -388,23 +468,26 @@ export default function NavigationApp() {
   function changeBuilding(next: BuildingId) {
     stopGps();
     setId(next);
+    setOutdoorNodeId(null);
     setFloor(next === "ynares" ? 1 : 0);
     setEstimate(null);
     setCalibration(null);
     setManualOffset(null);
     setPendingFacing(null);
     setLastPointId(undefined);
-    setDestination(null);
     setNavigating(false);
     setSheet(null);
     setGpsAccuracy(null);
     setLastGpsAt(null);
-    setMessage("Set your location and choose a destination for this building.");
+    setMessage(
+      "Set your location. Destinations can be in either building or at E.",
+    );
     previousPath.current = null;
   }
   function changeFloor(next: number) {
     stopGps();
     setFloor(next);
+    setOutdoorNodeId(null);
     setEstimate(null);
     setNavigating(false);
     setLastGpsAt(null);
@@ -421,8 +504,8 @@ export default function NavigationApp() {
             n &&
             (n[2] !== floor ||
               Math.hypot(
-                n[0] - estimate.position[0],
-                n[1] - estimate.position[1],
+                n[0] - (buildings ? modelPoint![0] : estimate.position[0]),
+                n[1] - (buildings ? modelPoint![1] : estimate.position[1]),
               ) > 0.03)
           );
         })
@@ -437,12 +520,38 @@ export default function NavigationApp() {
     )
       return;
     const n = routeGraph.nodes[waypointId],
-      point = config.graphToModel
-        ? applySimilarity([n[0], n[1]], config.graphToModel)
-        : ([n[0], n[1]] as Vec2);
-    putAt(point, n[2]);
+      target = routeGraph.nodeBuildings?.[waypointId],
+      nextBuilding = target ?? id,
+      nextConfig = buildings?.[nextBuilding].config ?? config,
+      point = buildings
+        ? betweenBuildings(id, nextBuilding, [n[0], n[1]])
+        : config.graphToModel
+          ? applySimilarity([n[0], n[1]], config.graphToModel)
+          : ([n[0], n[1]] as Vec2);
+    if (nextBuilding !== id) {
+      const adjustment =
+        campusPlacement[nextBuilding].rotationDeg -
+        campusPlacement[id].rotationDeg;
+      setId(nextBuilding);
+      setFallbackFacing((v) => normalizeSignedDegrees(v + adjustment));
+      setManualOffset((v) =>
+        v === null ? null : normalizeSignedDegrees(v + adjustment),
+      );
+      setPendingFacing((v) =>
+        v === null ? null : normalizeSignedDegrees(v + adjustment),
+      );
+    }
+    setOutdoorNodeId(target === null ? waypointId : null);
+    setLastPointId(
+      target === null
+        ? campusWaypoints.find((p) => p.nodeId === waypointId)?.id
+        : undefined,
+    );
+    putAt(point, n[2], "manual", 0, nextConfig);
     setFloor(n[2]);
-    setMessage("Location advanced to the confirmed waypoint.");
+    setMessage(
+      `${routeGraph.zones[waypointId]?.label ?? "Waypoint"} confirmed. Campus distances are estimates.`,
+    );
   }
   const gpsFresh = gpsRunning && lastGpsAt !== null && now - lastGpsAt < 20000,
     basis = !estimate
@@ -480,26 +589,35 @@ export default function NavigationApp() {
         <label>
           Building
           <select
-            value={id}
+            value={outdoorNodeId !== null ? "campus" : id}
             disabled={!config || !graph}
             onChange={(e) => changeBuilding(e.target.value as BuildingId)}
           >
             <option value="ynares">Ynares Building</option>
             <option value="admin">Admin Building</option>
+            {outdoorNodeId !== null && (
+              <option value="campus" disabled>
+                Campus outdoors
+              </option>
+            )}
           </select>
         </label>
         <label>
           Floor
           <select
             value={floor}
-            disabled={!config || !graph}
+            disabled={!config || !graph || outdoorNodeId !== null}
             onChange={(e) => changeFloor(Number(e.target.value))}
           >
-            {config?.floors.map((f) => (
-              <option key={f.index} value={f.index}>
-                {floorLabel(config, f.index)}
-              </option>
-            ))}
+            {outdoorNodeId !== null ? (
+              <option value={0}>Ground level · outdoors</option>
+            ) : (
+              config?.floors.map((f) => (
+                <option key={f.index} value={f.index}>
+                  {floorLabel(config, f.index)}
+                </option>
+              ))
+            )}
           </select>
         </label>
         <button
@@ -547,21 +665,25 @@ export default function NavigationApp() {
       <p className="navigation-live-status" role="status">
         {error ||
           (destination
-            ? `To ${destination.label}${config ? ` (${floorLabel(config, destination.floor)})` : ""} · ${message}`
+            ? `To ${destination.label}${destination.buildingId === "campus" ? " (Campus)" : config ? ` (${buildings?.[destination.buildingId ?? id].config.name ?? config.name} · ${floorLabel(buildings?.[destination.buildingId ?? id].config ?? config, destination.floor)})` : ""} · ${message}`
             : message)}
         {gpsRunning && gpsAccuracy !== null
           ? ` · GPS ±${gpsAccuracy.toFixed(1)} m`
           : ""}
       </p>
       <div className="navigation-stage">
-        {config && routeGraph ? (
+        {config && viewConfig && routeGraph ? (
           <CameraNavigation
-            key={id}
             compact
-            config={config}
+            config={viewConfig}
+            campus={
+              buildings ? { buildings, active: id, outdoorNodeId } : undefined
+            }
             graph={routeGraph}
             path={result?.path ?? null}
-            graphPosition={estimate?.position ?? null}
+            graphPosition={
+              buildings ? modelPoint : (estimate?.position ?? null)
+            }
             currentFloor={floor}
             instruction={instruction}
             headingOffset={headingOffset}
@@ -658,20 +780,30 @@ export default function NavigationApp() {
           }
           onClose={() => setSheet(null)}
         >
-          {sheet === "location" && (
-            <LocationChooser
-              config={config}
-              graph={graph}
-              floor={floor}
-              initialId={lastPointId}
-              hasGpsAlignment={false}
-              onChoose={chooseLocation}
-            />
-          )}
+          {sheet === "location" &&
+            (buildings ? (
+              <CampusLocationChooser
+                buildings={buildings}
+                active={id}
+                floor={floor}
+                initialId={lastPointId}
+                onChoose={chooseLocation}
+              />
+            ) : (
+              <LocationChooser
+                config={config}
+                graph={graph}
+                floor={floor}
+                initialId={lastPointId}
+                hasGpsAlignment={false}
+                onChoose={chooseLocation}
+              />
+            ))}
           {sheet === "destination" && (
             <DestinationChooser
               config={config}
               graph={graph}
+              buildings={buildings ?? undefined}
               selectedId={destination?.id ?? null}
               onChoose={(point) => {
                 setDestination(point);
@@ -706,7 +838,7 @@ export default function NavigationApp() {
           )}
           {sheet === "reports" && (
             <>
-              {estimate ? (
+              {estimate && outdoorNodeId === null ? (
                 <HazardReport
                   config={config}
                   graph={graph}
@@ -716,7 +848,9 @@ export default function NavigationApp() {
                   onCreate={store.create}
                 />
               ) : (
-                <p>Set your location before reporting a hazard.</p>
+                <p>
+                  Set an indoor location before reporting a building hazard.
+                </p>
               )}
               <p role="status" className="status-line">
                 {store.status}

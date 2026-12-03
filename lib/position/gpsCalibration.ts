@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { BuildingConfig, Room } from "../buildings";
+import type { BuildingConfig, BuildingId, Room } from "../buildings";
 import type { NavGraph } from "../astar";
 import type { GpsFix } from "../calibration";
 import { GPS_CAPTURE_READINGS, GPS_CAPTURE_SPAN_MS } from "./gpsCapture";
@@ -19,6 +19,8 @@ import {
 } from "../navigation/roomStart";
 
 export type LocationPoint = {
+  /** Omitted by floor-local GPS calibration; campus destinations always set it. */
+  buildingId?: BuildingId | "campus";
   id: string;
   label: string;
   floor: number;

@@ -1,16 +1,20 @@
 # Wayfinder
 
-Indoor navigation for the Admin and Ynares buildings. The main page fits one camera/model window with a top-down map, an estimated-location card, building/floor selectors and the essential controls. Location setup, GPS calibration, reports and advanced model tools open in panels.
+Navigation for Admin, Ynares and their connecting campus walkway. The main page fits one camera/model window with a combined campus map, an estimated-location card, building/floor selectors and the essential controls. Location setup, GPS calibration, reports and advanced model tools open in panels.
 
 ## Use the app
 
 1. Select the building and the floor you are physically on.
-2. For a known starting point, select **Set location**, choose a room and a place such as **Marsden · Right door**, then select **Use this location**. Corners and aisle positions are also available.
-3. Confirm which way the phone faces. Select **Set destination** and choose a specific door, clear room position, corridor point or stair landing, on any floor of this building. The gold marker is the destination.
+2. For a known starting point, select **Set location**, choose the **Location area** and **Location floor**, then a room and a place such as **Marsden · Right door**, and select **Use this location**. Corners and aisle positions are also available. For an outdoor start, choose **Campus · entrance / exit and walkways**, select **E · Campus entrance / exit** or another named walkway point, set the phone's facing direction on the map and select **Use this outdoor location**.
+3. Confirm which way the phone faces. Select **Set destination** and choose a specific door, clear room position, corridor point or stair landing in **either building**, or **E · Campus entrance / exit**. Options are grouped by building and floor. The gold marker is the destination. Use **Expand** on the campus map to read all room labels and view each Ynares floor; use **Room** for a closer indoor view and **Whole campus** to return.
 4. Select **Start navigation** for spoken directions and **Use camera** for the camera direction guide. Follow the modeled route. Select **Reached next point** only when physically there, or use **Set location** to confirm another named point. The model marker does not track walking in this mode.
 5. Select **Calibrate GPS → GPS two points**. Only the selected floor's farthest-left and farthest-right modeled doors are available. The first door defaults to the left; selecting the right door first automatically pairs the left as the second. Record both while standing still. Admin uses **Stock Room ↔ IT Hub**; every Ynares floor uses **Male Comfort Room ↔ Female Comfort Room**. If GPS remains uncertain, choose your recorded door under **I am now standing at**, set the phone's facing direction and select **Use this door position**. This confirms the model door with GPS off. **Point and direction** can still align any known point without GPS.
 
 Choose floors manually. Changing floor stops GPS and clears the old position. Each building and floor has its own saved GPS calibration; record the two end doors on that floor before selecting **Use GPS** there. Earlier building-wide or inner-room GPS setups are not reused. Changing building loads the selected building/floor's own setup.
+
+The shared map places **E above Admin**, with **Ynares below**, following the annotated campus image. Cross-building routes use stairs to reach the ground floor, the modeled building entrance, the outdoor junction/courtyard walkway, and the other building's entrance. Confirming the next waypoint updates the building and floor when needed and keeps the destination. Outdoor waypoint progress is confirmed manually. Each building's original GPS alignment stays local; the campus picture does not establish geographic coordinates or enable outdoor GPS tracking.
+
+Campus placement, outdoor path, orientation and distances are **estimates requiring an on-site survey**, as are the existing room dimensions. They are not a verified evacuation plan. The two reconstructed GLB models appear together in the model preview; their source files remain separate. Campus transforms and waypoint definitions are in `lib/navigation/campus.ts`. Room hazards from both buildings affect a cross-building route with their original building and floor scopes. Calibration's left/right labels refer to the original room plan, which is rotated in the campus view; follow the named rooms when recording the two end doors.
 
 QR calibration has been removed from the active app. The former `/admin/anchors` URL redirects to GPS location setup. Legacy QR geometry utilities remain in the repository for compatibility, without a scanner or sticker workflow on the main page.
 
@@ -89,5 +93,9 @@ npm run test:e2e
 ```
 
 Browser checks use installed Microsoft Edge and port 3010. They cover compact desktop/phone layouts, rendered model pixels, two-door GPS recording and live updates, saved calibration, poor/identical/denied GPS cases, camera cleanup, shared/offline reports and the live Supabase read endpoint. GPS coordinates and camera feeds in these checks are synthetic, not on-site measurements. No fake hazards are added to the live database.
+
+Campus update verification (2026-12-03): 107 unit checks and the production build pass. Twenty navigation browser checks pass, including Marsden → IT Hub → E, E → third-floor Darwin, all-floor map labels, manual building/floor transitions, GPS setup and mocked shared/offline reporting. The separate live Supabase check currently returns HTTP 503; its configured project host does not resolve. The deployed app also reports local mode. Shared syncing needs the Supabase project/URL restored and is not validated by the mocked reporting checks. Run the navigation checks separately with `npm run test:e2e -- --grep-invert "live Supabase"` while that external service is unavailable.
+
+Combined-map screenshots: `reports/campus-combined-map.png`, `reports/campus-route-to-exit.png` and `reports/campus-navigation-mobile.png`. Campus routing checks cover unique node IDs, room furniture attachments in both buildings, ground-only outdoor transitions, destination-building hazards and loss of connectivity when an entrance is missing. Real walking/GPS accuracy and the assumed outdoor route still need on-site validation.
 
 See `reports/gps-location-calibration.md`, `reports/room-reconstruction.md` and `reports/final-implementation-report.md` for implementation details and limitations. Current screenshots are `reports/compact-navigation-desktop.png`, `reports/compact-navigation-mobile.png` and `reports/gps-calibration-points.png`.
