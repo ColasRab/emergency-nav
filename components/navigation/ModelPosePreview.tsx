@@ -5,7 +5,13 @@ import type { BuildingConfig } from "@/lib/buildings";
 import type { NavGraph } from "@/lib/astar";
 import type { Vec2 } from "@/lib/geo/transform";
 import { buildOverlay, disposeObject, loadScan } from "@/lib/map/scene";
-import { betweenBuildings, campusPlacement } from "@/lib/navigation/campus";
+import {
+  betweenBuildings,
+  campusPlacement,
+  campusWaypoints,
+  campusRoadWidth,
+  campusApproach,
+} from "@/lib/navigation/campus";
 import type { CampusView } from "./CampusMiniMap";
 
 /** First-person view from the model pose. The live camera is a separate, explicit mode. */
@@ -222,9 +228,9 @@ export default function ModelPosePreview({
           .catch(() => {
             /* The complete campus map remains available. */
           });
-      const points = [900001, 900002, 900003, 900004, 900005].filter(
-        (id) => graph.nodes[id],
-      );
+      const points = campusWaypoints
+        .map((p) => p.nodeId!)
+        .filter((id) => graph.nodes[id]);
       for (const id of points) {
         const n = graph.nodes[id],
           marker = new THREE.Mesh(
@@ -241,12 +247,24 @@ export default function ModelPosePreview({
         marker.position.set(n[0], 0, n[1]);
         scene.add(marker);
       }
-      for (let i = 1; i < points.length; i++) {
-        const a = graph.nodes[points[i - 1]],
-          b = graph.nodes[points[i]],
+      const roadEdges = points.slice(1).map((n, i) => [points[i], n]);
+      for (const id of ["admin", "ynares"] as const) {
+        const entrance = campus.buildings[id].graph.exits.find(
+          (n) => campus.buildings[id].graph.nodes[n]?.[2] === 0,
+        );
+        if (entrance !== undefined)
+          roadEdges.push([entrance, campusApproach[id]]);
+      }
+      for (const [from, to] of roadEdges) {
+        const a = graph.nodes[from],
+          b = graph.nodes[to],
           length = Math.hypot(b[0] - a[0], b[1] - a[1]),
           walk = new THREE.Mesh(
-            new THREE.BoxGeometry(1.5, 0.04, length),
+            new THREE.BoxGeometry(
+              from >= 900000 && to >= 900000 ? campusRoadWidth : 2.5,
+              0.04,
+              length,
+            ),
             new THREE.MeshStandardMaterial({ color: "#7a8b83" }),
           );
         walk.position.set((a[0] + b[0]) / 2, -0.05, (a[1] + b[1]) / 2);

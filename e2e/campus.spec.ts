@@ -28,6 +28,13 @@ test("one campus map includes both room plans, all Ynares floors and the E entra
   const overview = page.getByRole("figure", { name: "Campus overview" });
   await expect(overview.getByTestId("campus-building-admin")).toBeVisible();
   await expect(overview.getByTestId("campus-building-ynares")).toBeVisible();
+  await expect(overview.getByText("Road", { exact: true })).toBeVisible();
+  const adminShape = await overview
+    .getByTestId("campus-building-admin")
+    .locator("polygon")
+    .first()
+    .boundingBox();
+  expect(adminShape!.height).toBeGreaterThan(adminShape!.width * 2.5);
   await expect(
     overview.getByText("Entrance / Exit", { exact: true }),
   ).toBeVisible();

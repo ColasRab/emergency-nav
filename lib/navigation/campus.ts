@@ -15,21 +15,25 @@ export type CampusBuildings = Record<
   BuildingId,
   { config: BuildingConfig; graph: NavGraph }
 >;
-/** Schematic placement from the annotated campus image, NOT a GPS survey.
+/** Schematic placement from the user's road sketch, NOT a GPS survey.
  * Keep these transforms separate from each building's measured GPS calibration.
  * Local +Z is the front walkway. Campus +Z points down the displayed plan.
  */
 export const campusPlacement = {
-  admin: { dx: -13, dz: -9, rotationDeg: 70, scale: 1 },
-  ynares: { dx: 2, dz: 25, rotationDeg: 165, scale: 1 },
+  admin: { dx: -13, dz: -10, rotationDeg: 90, scale: 1 },
+  ynares: { dx: 7, dz: 32, rotationDeg: 145, scale: 1 },
 } as const;
+export const campusRoadWidth = 5;
+export const campusApproach = { admin: 900003, ynares: 900005 } as const;
+// Ordered along the road: entrance at the top, Admin on the left, then the
+// narrowing bend below Admin leading right toward diagonal Ynares.
 export const campusWaypoints: LocationPoint[] = [
   {
     id: "campus:entrance",
     label: "E · Campus entrance / exit",
     buildingId: "campus",
     floor: 0,
-    model: [-4, -34],
+    model: [-6, -35],
     nodeId: 900001,
   },
   {
@@ -37,31 +41,55 @@ export const campusWaypoints: LocationPoint[] = [
     label: "Entrance approach",
     buildingId: "campus",
     floor: 0,
-    model: [2, -27],
+    model: [1, -32],
     nodeId: 900002,
+  },
+  {
+    id: "campus:upper-road",
+    label: "Road · upper Admin side",
+    buildingId: "campus",
+    floor: 0,
+    model: [3, -25],
+    nodeId: 900006,
   },
   {
     id: "campus:admin-junction",
     label: "Admin outdoor junction",
     buildingId: "campus",
     floor: 0,
-    model: [2, -7],
+    model: [3, -10],
     nodeId: 900003,
   },
   {
     id: "campus:courtyard",
-    label: "Courtyard walkway",
+    label: "Road · lower Admin side",
     buildingId: "campus",
     floor: 0,
-    model: [4, 9],
+    model: [3, 6],
     nodeId: 900004,
+  },
+  {
+    id: "campus:lower-bend",
+    label: "Road bend below Admin",
+    buildingId: "campus",
+    floor: 0,
+    model: [0, 15],
+    nodeId: 900007,
+  },
+  {
+    id: "campus:ynares-turn",
+    label: "Turn toward Ynares",
+    buildingId: "campus",
+    floor: 0,
+    model: [4, 18],
+    nodeId: 900008,
   },
   {
     id: "campus:ynares-approach",
     label: "Ynares entrance approach",
     buildingId: "campus",
     floor: 0,
-    model: [4, 14],
+    model: [10, 21.5],
     nodeId: 900005,
   },
 ];
@@ -176,8 +204,7 @@ export function campusRouteGraph(
     const entrance = buildings[id].graph.exits.find(
       (n) => buildings[id].graph.nodes[n]?.[2] === 0,
     );
-    if (entrance !== undefined)
-      link(entrance, id === "admin" ? 900003 : 900005);
+    if (entrance !== undefined) link(entrance, campusApproach[id]);
   }
   return { graph: out, startId, goalId };
 }

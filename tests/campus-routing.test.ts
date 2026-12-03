@@ -12,6 +12,7 @@ import {
   type CampusBuildings,
 } from "../lib/navigation/campus";
 import { routeWithHazards } from "../lib/hazards/routing";
+import { crossesRect } from "../lib/navigation/roomStart";
 import type { Hazard } from "../lib/hazards/model";
 import admin from "../public/models/admin.json";
 import ynares from "../public/models/ynares.json";
@@ -35,6 +36,39 @@ const buildings: CampusBuildings = {
   entry = campusWaypoints[0];
 
 describe("combined campus navigation", () => {
+  it("matches the sketch: vertical Admin left of the road, upper entrance, lower bend and diagonal Ynares", () => {
+    const top = toCampus("admin", [18, 0]),
+      bottom = toCampus("admin", [-18, 0]),
+      entrance = campusWaypoints.find((p) => p.nodeId === 900001)!,
+      beside = campusWaypoints.find((p) => p.nodeId === 900003)!,
+      lower = campusWaypoints.find((p) => p.nodeId === 900007)!,
+      turn = campusWaypoints.find((p) => p.nodeId === 900008)!,
+      yLeft = toCampus("ynares", [16, 0]),
+      yRight = toCampus("ynares", [-16, 0]);
+    expect(top[0]).toBeCloseTo(bottom[0], 10);
+    expect(entrance.model[1]).toBeLessThan(top[1]);
+    expect(beside.model[0]).toBeGreaterThan(top[0]);
+    expect(lower.model[1]).toBeGreaterThan(bottom[1]);
+    expect(turn.model[0]).toBeGreaterThan(lower.model[0]);
+    expect(yLeft[0]).toBeLessThan(yRight[0]);
+    expect(yLeft[1]).toBeLessThan(yRight[1]);
+    expect(Math.min(yLeft[1], yRight[1])).toBeGreaterThan(lower.model[1]);
+  });
+  it("keeps every road-center segment outside the ground-floor rooms", () => {
+    for (const id of ["admin", "ynares"] as const) {
+      for (let i = 1; i < campusWaypoints.length; i++) {
+        const a = fromCampus(id, campusWaypoints[i - 1].model),
+          b = fromCampus(id, campusWaypoints[i].model);
+        for (const room of buildings[id].config.rooms!.filter(
+          (r) => r.floor === 0,
+        ))
+          expect(
+            crossesRect(a, b, room.rect),
+            `${id}: road crosses ${room.label}`,
+          ).toBe(false);
+      }
+    }
+  });
   it("retains both buildings' named points and adds E and outdoor approaches with unique IDs", () => {
     expect(points.some((p) => p.buildingId === "admin" && p.roomId)).toBe(true);
     expect(points.some((p) => p.buildingId === "ynares" && p.floor === 2)).toBe(

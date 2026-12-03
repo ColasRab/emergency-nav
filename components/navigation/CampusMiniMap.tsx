@@ -7,6 +7,8 @@ import type { Vec2 } from "@/lib/geo/transform";
 import type { LocationPoint } from "@/lib/position/gpsCalibration";
 import {
   campusPlacement,
+  campusApproach,
+  campusRoadWidth,
   campusWaypoints,
   toCampus,
   type CampusBuildings,
@@ -77,29 +79,35 @@ export default function CampusMiniMap({
     });
   const renderMap = (large: boolean) => (
     <svg
-      viewBox="-32 -42 63 82"
+      viewBox="-28 -43 63 95"
       role="img"
       aria-label="Combined Admin and Ynares campus map with E entrance and exit"
     >
-      <rect x="-32" y="-42" width="63" height="82" fill="#122c2c" />
-      <path
-        d="M-27 -34 Q-35 -3 -25 22 Q-27 42 5 38 L26 34 L27 -34 Z"
-        fill="#1d3933"
-      />
-      <path
-        d="M-4 -34 L2 -27 L2 -7 L4 9 L4 14"
+      <rect x="-28" y="-43" width="63" height="95" fill="#122c2c" />
+      <polyline
+        data-testid="campus-road"
+        points={campusWaypoints.map((p) => p.model.join(",")).join(" ")}
         fill="none"
         stroke="#54766b"
-        strokeWidth="2.8"
+        strokeWidth={campusRoadWidth}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+      <text
+        x="3"
+        y="-16"
+        fontSize="1.6"
+        textAnchor="middle"
+        fill="#ecf5e8"
+        transform="rotate(90 3 -16)"
+      >
+        Road
+      </text>
       {buildingIds.map((id) => {
         const c = campus.buildings[id].config,
           d = c.layoutDimensions;
         if (!d) return null;
-        const a = campusPlacement[id],
-          f = id === "ynares" ? yf : 0,
+        const f = id === "ynares" ? yf : 0,
           outline: Vec2[] = [
             [-d.width / 2, -d.roomDepth],
             [d.width / 2, -d.roomDepth],
@@ -111,7 +119,9 @@ export default function CampusMiniMap({
             [-d.width / 2, d.corridorDepth],
           ],
           entrance = toCampus(id, [0, d.corridorDepth + d.projectionDepth]),
-          approach = campusWaypoints[id === "admin" ? 2 : 4].model;
+          approach = campusWaypoints.find(
+            (p) => p.nodeId === campusApproach[id],
+          )!.model;
         return (
           <g key={id} data-testid={`campus-building-${id}`}>
             <line
@@ -184,8 +194,8 @@ export default function CampusMiniMap({
                 );
               })}
             <text
-              x={id === "admin" ? -25 : 2}
-              y={id === "admin" ? -30 : 38}
+              x={id === "admin" ? -24 : 7}
+              y={id === "admin" ? -32 : 49}
               fontSize={large ? "1.6" : "2.3"}
               fill="#e6f2e4"
               textAnchor={id === "admin" ? "start" : "middle"}
@@ -299,7 +309,7 @@ export default function CampusMiniMap({
           </g>
         </>
       )}
-      <text x="-29" y="-38" fill="#9ebdb0" fontSize="1.5">
+      <text x="-25" y="-39" fill="#9ebdb0" fontSize="1.5">
         SCHEMATIC · ESTIMATED
       </text>
     </svg>
