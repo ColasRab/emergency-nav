@@ -44,35 +44,43 @@
               "label": "Euler",
               "kind": "classroom",
               "fraction": [0.1666666667, 0.3333333333],
-              "color": "#dff0d9"
+              "color": "#dff0d9",
+              "number": "105"
             },
             {
               "id": "admin-office",
               "label": "Admin Office",
               "kind": "office",
               "fraction": [0.3333333333, 0.5],
-              "color": "#dff0d9"
+              "color": "#dff0d9",
+              "number": "103",
+              "displayName": "Admin"
             },
             {
               "id": "shs-com-lab",
               "label": "SHS Com Lab",
               "kind": "computer-lab",
               "fraction": [0.5, 0.6666666667],
-              "color": "#dff0d9"
+              "color": "#dff0d9",
+              "number": "104",
+              "displayName": "SBM"
             },
             {
               "id": "computer-lab",
               "label": "Computer Lab",
               "kind": "computer-lab",
               "fraction": [0.6666666667, 0.8333333333],
-              "color": "#dff0d9"
+              "color": "#dff0d9",
+              "number": "102"
             },
             {
               "id": "it-hub",
               "label": "IT Hub",
               "kind": "computer-lab",
               "fraction": [0.8333333333, 1],
-              "color": "#dff0d9"
+              "color": "#dff0d9",
+              "number": "101",
+              "displayName": "ICT"
             }
           ],
           "railings": "open-lobby"
@@ -81,7 +89,7 @@
     },
     {
       "id": "ynares",
-      "name": "Old Ynares \u00e2\u20ac\u201d SHS Building",
+      "name": "Old Ynares — SHS Building",
       "width": 32,
       "roomDepth": 5.6,
       "corridorDepth": 2,
@@ -105,14 +113,17 @@
               "label": "Science Laboratory",
               "kind": "science-lab",
               "fraction": [0, 0.3333333333],
-              "color": "#dcebd5"
+              "color": "#dcebd5",
+              "number": "103",
+              "displayName": "Laboratory"
             },
             {
               "id": "curie",
               "label": "Curie",
               "kind": "classroom",
               "fraction": [0.3333333333, 0.6666666667],
-              "color": "#e3f1dc"
+              "color": "#e3f1dc",
+              "number": "102"
             },
             {
               "id": "faculty-room",
@@ -126,7 +137,8 @@
               "label": "Clinic",
               "kind": "clinic",
               "fraction": [0.8333333333, 1],
-              "color": "#e3f1dc"
+              "color": "#e3f1dc",
+              "number": "101"
             }
           ],
           "railings": "open-lobby"
@@ -145,21 +157,24 @@
               "label": "Rutherford",
               "kind": "classroom",
               "fraction": [0, 0.3333333333],
-              "color": "#f5cdd0"
+              "color": "#f5cdd0",
+              "number": "203"
             },
             {
               "id": "marsden",
               "label": "Marsden",
               "kind": "classroom",
               "fraction": [0.3333333333, 0.6666666667],
-              "color": "#f5cdd0"
+              "color": "#f5cdd0",
+              "number": "201"
             },
             {
               "id": "franklin",
               "label": "Franklin",
               "kind": "classroom",
               "fraction": [0.6666666667, 1],
-              "color": "#f5cdd0"
+              "color": "#f5cdd0",
+              "number": "202"
             }
           ],
           "railings": "full-perimeter"
@@ -178,14 +193,17 @@
               "label": "Darwin",
               "kind": "classroom",
               "fraction": [0, 0.63],
-              "color": "#e3f1dc"
+              "color": "#e3f1dc",
+              "number": "302/303"
             },
             {
               "id": "21st-clem",
               "label": "21st CLEM",
               "kind": "classroom",
               "fraction": [0.63, 1],
-              "color": "#8583bd"
+              "color": "#8583bd",
+              "number": "301",
+              "displayName": "CLEM"
             }
           ],
           "railings": "full-perimeter"

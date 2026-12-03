@@ -53,6 +53,8 @@
     {
       "id": "ynares-f0-science-laboratory",
       "label": "Science Laboratory",
+      "displayName": "Laboratory",
+      "number": "103",
       "kind": "science-lab",
       "floor": 0,
       "rect": [
@@ -102,6 +104,7 @@
     {
       "id": "ynares-f0-curie",
       "label": "Curie",
+      "number": "102",
       "kind": "classroom",
       "floor": 0,
       "rect": [
@@ -435,6 +438,7 @@
     {
       "id": "ynares-f0-clinic",
       "label": "Clinic",
+      "number": "101",
       "kind": "clinic",
       "floor": 0,
       "rect": [
@@ -621,6 +625,7 @@
     {
       "id": "ynares-f1-rutherford",
       "label": "Rutherford",
+      "number": "203",
       "kind": "classroom",
       "floor": 1,
       "rect": [
@@ -898,6 +903,7 @@
     {
       "id": "ynares-f1-marsden",
       "label": "Marsden",
+      "number": "201",
       "kind": "classroom",
       "floor": 1,
       "rect": [
@@ -1175,6 +1181,7 @@
     {
       "id": "ynares-f1-franklin",
       "label": "Franklin",
+      "number": "202",
       "kind": "classroom",
       "floor": 1,
       "rect": [
@@ -1564,6 +1571,7 @@
     {
       "id": "ynares-f2-darwin",
       "label": "Darwin",
+      "number": "302/303",
       "kind": "classroom",
       "floor": 2,
       "rect": [
@@ -1841,6 +1849,8 @@
     {
       "id": "ynares-f2-21st-clem",
       "label": "21st CLEM",
+      "displayName": "CLEM",
+      "number": "301",
       "kind": "classroom",
       "floor": 2,
       "rect": [

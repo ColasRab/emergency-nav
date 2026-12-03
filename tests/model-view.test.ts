@@ -40,7 +40,7 @@ describe("model-based camera view", () => {
       1,
       graph,
     );
-    expect(place.title).toBe("Marsden");
+    expect(place.title).toBe("Marsden 201");
     expect(place.region).toBe("Back right");
     expect(place.floor).toBe("2nd floor");
     expect(place.distances).toContain("0.5 m from back");
@@ -54,7 +54,7 @@ describe("model-based camera view", () => {
     expect(
       describeModelPlace(config, roomPointPreset(marsden, 2, 0), 0, graph)
         .title,
-    ).not.toBe("Marsden");
+    ).not.toBe("Marsden 201");
   });
   it("uses graph/model alignment and identifies corridor and lobby positions without inventing a room", () => {
     const transform = { dx: 6, dz: -3, rotationDeg: 27, scale: 1.7 },

@@ -1,4 +1,9 @@
-import { floorLabel, type BuildingConfig, type Room } from "../buildings";
+import {
+  floorLabel,
+  roomLabel,
+  type BuildingConfig,
+  type Room,
+} from "../buildings";
 import type { NavGraph } from "../astar";
 import { applySimilarity, type Vec2 } from "../geo/transform";
 
@@ -72,7 +77,7 @@ export function describeModelPlace(
     return {
       ...result,
       room,
-      title: room.label,
+      title: roomLabel(room),
       region:
         doorRegion ??
         (row === "Middle" && side === "center" ? "Center" : `${row} ${side}`),

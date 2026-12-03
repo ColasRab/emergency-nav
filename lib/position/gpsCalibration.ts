@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { BuildingConfig, BuildingId, Room } from "../buildings";
+import { roomLabel } from "../buildings";
 import type { NavGraph } from "../astar";
 import type { GpsFix } from "../calibration";
 import { GPS_CAPTURE_READINGS, GPS_CAPTURE_SPAN_MS } from "./gpsCapture";
@@ -75,7 +76,7 @@ function roomDoorPoints(room: Room): LocationPoint[] {
   return doors.map((door, i): LocationPoint => ({
     id: room.id + ":door:" + i,
     label:
-      room.label +
+      roomLabel(room) +
       " · " +
       (doors.length === 1
         ? "Door"
@@ -108,7 +109,7 @@ export function buildingLocationPoints(
         if (isRoomPointWalkable(room, model))
           points.push({
             id: `${room.id}:${r}:${c}`,
-            label: `${room.label} · ${row} ${col}`,
+            label: `${roomLabel(room)} · ${row} ${col}`,
             floor: room.floor,
             model,
             roomId: room.id,

@@ -41,7 +41,7 @@ export async function ready(page: Page) {
 }
 export async function choosePlace(
   page: Page,
-  room = "Marsden",
+  room = "Marsden 201",
   position = "Back right",
 ) {
   await page.getByRole("button", { name: "Set location", exact: true }).click();
@@ -60,7 +60,7 @@ export async function choosePlace(
 }
 export async function chooseDestination(
   page: Page,
-  label = "Rutherford · Right door",
+  label = "Rutherford 203 · Right door",
 ) {
   await page
     .getByRole("button", { name: /^(Set|Change) destination$/ })

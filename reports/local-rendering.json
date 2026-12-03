@@ -1,14 +1,14 @@
 [
   {
     "buildingId": "admin",
-    "loadStatus": "Loaded in 0.4 s · estimated room model",
-    "fps": 16.964357884085537,
+    "loadStatus": "Loaded in 0.3 s · estimated room model",
+    "fps": 24.908238051020046,
     "environment": "Windows desktop Edge, headless software rendering; localhost; not a phone or 4G measurement"
   },
   {
     "buildingId": "ynares",
-    "loadStatus": "Loaded in 0.4 s · estimated room model",
-    "fps": 16.90924806563175,
+    "loadStatus": "Loaded in 0.3 s · estimated room model",
+    "fps": 23.258483903149692,
     "environment": "Windows desktop Edge, headless software rendering; localhost; not a phone or 4G measurement"
   }
 ]

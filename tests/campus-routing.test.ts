@@ -32,9 +32,9 @@ const buildings: CampusBuildings = {
     },
   },
   points = campusLocationPoints(buildings),
-  marsden = points.find((p) => p.label === "Marsden · Back right")!,
-  itHub = points.find((p) => p.label === "IT Hub · Back right")!,
-  darwin = points.find((p) => p.label === "Darwin · Right door")!,
+  marsden = points.find((p) => p.label === "Marsden 201 · Back right")!,
+  itHub = points.find((p) => p.label === "ICT 101 · Back right")!,
+  darwin = points.find((p) => p.label === "Darwin 302/303 · Right door")!,
   entry = campusWaypoints[0];
 
 describe("combined campus navigation", () => {

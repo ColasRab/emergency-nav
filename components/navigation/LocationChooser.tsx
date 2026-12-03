@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import type { BuildingConfig } from "@/lib/buildings";
+import { roomLabel, type BuildingConfig } from "@/lib/buildings";
 import type { NavGraph } from "@/lib/astar";
 import {
   buildingLocationPoints,
@@ -28,7 +28,9 @@ export default function LocationChooser({
     ),
     initial =
       points.find((p) => p.id === initialId) ??
-      points.find((p) => p.label === "Marsden · Right door") ??
+      points.find(
+        (p) => p.roomId?.endsWith("-marsden") && p.id.endsWith(":door:0"),
+      ) ??
       points[0];
   const [roomId, setRoomId] = useState(initial?.roomId ?? "areas"),
     [pointId, setPointId] = useState(initial?.id ?? ""),
@@ -50,7 +52,7 @@ export default function LocationChooser({
             ?.filter((r) => r.floor === floor)
             .map((r) => (
               <option key={r.id} value={r.id}>
-                {r.label}
+                {roomLabel(r)}
               </option>
             ))}
           <option value="areas">Corridor, landing or stairs</option>

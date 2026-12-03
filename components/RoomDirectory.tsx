@@ -1,5 +1,5 @@
 "use client";
-import { floorLabel, type BuildingConfig } from "@/lib/buildings";
+import { floorLabel, roomLabel, type BuildingConfig } from "@/lib/buildings";
 export default function RoomDirectory({
   config,
   floor,
@@ -35,7 +35,7 @@ export default function RoomDirectory({
             aria-pressed={selected === r.id}
           >
             <span className="room-swatch" style={{ background: r.color }} />
-            <span>{r.label}</span>
+            <span>{roomLabel(r)}</span>
             <small>
               {(r.rect[2] - r.rect[0]).toFixed(1)} ×{" "}
               {(r.rect[3] - r.rect[1]).toFixed(1)} m · est.
@@ -45,8 +45,8 @@ export default function RoomDirectory({
       </div>
       {room && (
         <p className="room-selected" role="status">
-          Selected: <strong>{room.label}</strong> · Highlighted in the 3D view.
-          Room sizes, furniture and door positions are illustrative.
+          Selected: <strong>{roomLabel(room)}</strong> · Highlighted in the 3D
+          view. Room sizes, furniture and door positions are illustrative.
         </p>
       )}
       <details className="assumption-details">

@@ -1,7 +1,12 @@
 "use client";
 import { useState } from "react";
 import AppSheet from "./AppSheet";
-import { buildingIds, floorLabel, type BuildingId } from "@/lib/buildings";
+import {
+  buildingIds,
+  floorLabel,
+  roomLabel,
+  type BuildingId,
+} from "@/lib/buildings";
 import type { NavGraph } from "@/lib/astar";
 import type { Vec2 } from "@/lib/geo/transform";
 import type { LocationPoint } from "@/lib/position/gpsCalibration";
@@ -131,7 +136,19 @@ export default function CampusMiniMap({
               .filter((r) => r.floor === f)
               .map((room) => {
                 const [x0, z0, x1, z1] = room.rect,
-                  middle = toCampus(id, [(x0 + x1) / 2, (z0 + z1) / 2]);
+                  middle = toCampus(id, [(x0 + x1) / 2, (z0 + z1) / 2]),
+                  text = roomLabel({
+                    ...room,
+                    displayName: (room.displayName ?? room.label)
+                      .replace("Laboratory", "Lab")
+                      .replace("Comfort Room", "CR"),
+                  }),
+                  split =
+                    id === "admin" && text.length > 10 ? text.indexOf(" ") : -1,
+                  lines =
+                    split > 0
+                      ? [text.slice(0, split), text.slice(split + 1)]
+                      : [text];
                 return (
                   <g key={room.id}>
                     <polygon
@@ -152,19 +169,20 @@ export default function CampusMiniMap({
                     {large && (
                       <text
                         x={middle[0]}
-                        y={middle[1]}
+                        y={middle[1] - (lines.length > 1 ? 0.5 : 0)}
                         fill="#102823"
-                        fontSize={id === "admin" ? "1.05" : "1.15"}
+                        fontSize={id === "admin" ? "0.95" : "1.15"}
                         textAnchor="middle"
                         paintOrder="stroke"
                         stroke="#ffffff88"
                         strokeWidth="0.08"
                       >
-                        {room.label.length > 16
-                          ? room.label
-                              .replace("Laboratory", "Lab")
-                              .replace("Comfort Room", "CR")
-                          : room.label}
+                        {lines.map((line, i) => (
+                          <tspan key={i} x={middle[0]} dy={i ? "1.1" : 0}>
+                            {i ? " " : ""}
+                            {line}
+                          </tspan>
+                        ))}
                       </text>
                     )}
                     {room.doors.map((p, i) => {

@@ -140,6 +140,7 @@
     {
       "id": "admin-f0-euler",
       "label": "Euler",
+      "number": "105",
       "kind": "classroom",
       "floor": 0,
       "rect": [
@@ -352,6 +353,8 @@
     {
       "id": "admin-f0-admin-office",
       "label": "Admin Office",
+      "displayName": "Admin",
+      "number": "103",
       "kind": "office",
       "floor": 0,
       "rect": [
@@ -438,6 +441,8 @@
     {
       "id": "admin-f0-shs-com-lab",
       "label": "SHS Com Lab",
+      "displayName": "SBM",
+      "number": "104",
       "kind": "computer-lab",
       "floor": 0,
       "rect": [
@@ -716,6 +721,7 @@
     {
       "id": "admin-f0-computer-lab",
       "label": "Computer Lab",
+      "number": "102",
       "kind": "computer-lab",
       "floor": 0,
       "rect": [
@@ -994,6 +1000,8 @@
     {
       "id": "admin-f0-it-hub",
       "label": "IT Hub",
+      "displayName": "ICT",
+      "number": "101",
       "kind": "computer-lab",
       "floor": 0,
       "rect": [

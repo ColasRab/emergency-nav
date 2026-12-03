@@ -2067,27 +2067,27 @@
       "type": "entrance"
     },
     "200027": {
-      "label": "Science Laboratory",
+      "label": "Laboratory 103",
       "type": "room"
     },
     "200028": {
-      "label": "Science Laboratory door",
+      "label": "Laboratory 103 door",
       "type": "door"
     },
     "200029": {
-      "label": "Science Laboratory door",
+      "label": "Laboratory 103 door",
       "type": "door"
     },
     "200030": {
-      "label": "Curie",
+      "label": "Curie 102",
       "type": "room"
     },
     "200031": {
-      "label": "Curie door",
+      "label": "Curie 102 door",
       "type": "door"
     },
     "200032": {
-      "label": "Curie door",
+      "label": "Curie 102 door",
       "type": "door"
     },
     "200033": {
@@ -2099,11 +2099,11 @@
       "type": "door"
     },
     "200035": {
-      "label": "Clinic",
+      "label": "Clinic 101",
       "type": "room"
     },
     "200036": {
-      "label": "Clinic door",
+      "label": "Clinic 101 door",
       "type": "door"
     },
     "200037": {
@@ -2143,39 +2143,39 @@
       "type": "hallway"
     },
     "200073": {
-      "label": "Rutherford",
+      "label": "Rutherford 203",
       "type": "room"
     },
     "200074": {
-      "label": "Rutherford door",
+      "label": "Rutherford 203 door",
       "type": "door"
     },
     "200075": {
-      "label": "Rutherford door",
+      "label": "Rutherford 203 door",
       "type": "door"
     },
     "200076": {
-      "label": "Marsden",
+      "label": "Marsden 201",
       "type": "room"
     },
     "200077": {
-      "label": "Marsden door",
+      "label": "Marsden 201 door",
       "type": "door"
     },
     "200078": {
-      "label": "Marsden door",
+      "label": "Marsden 201 door",
       "type": "door"
     },
     "200079": {
-      "label": "Franklin",
+      "label": "Franklin 202",
       "type": "room"
     },
     "200080": {
-      "label": "Franklin door",
+      "label": "Franklin 202 door",
       "type": "door"
     },
     "200081": {
-      "label": "Franklin door",
+      "label": "Franklin 202 door",
       "type": "door"
     },
     "200082": {
@@ -2215,27 +2215,27 @@
       "type": "hallway"
     },
     "200116": {
-      "label": "Darwin",
+      "label": "Darwin 302/303",
       "type": "room"
     },
     "200117": {
-      "label": "Darwin door",
+      "label": "Darwin 302/303 door",
       "type": "door"
     },
     "200118": {
-      "label": "Darwin door",
+      "label": "Darwin 302/303 door",
       "type": "door"
     },
     "200119": {
-      "label": "21st CLEM",
+      "label": "CLEM 301",
       "type": "room"
     },
     "200120": {
-      "label": "21st CLEM door",
+      "label": "CLEM 301 door",
       "type": "door"
     },
     "200121": {
-      "label": "21st CLEM door",
+      "label": "CLEM 301 door",
       "type": "door"
     },
     "200122": {

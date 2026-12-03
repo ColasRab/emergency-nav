@@ -1,4 +1,5 @@
 import { z } from "zod";
+export { roomLabel } from "./roomLabels.mjs";
 
 export const buildingIds = ["admin", "ynares"] as const;
 export type BuildingId = (typeof buildingIds)[number];
@@ -14,6 +15,8 @@ export const floorSchema = z.object({
 export const roomSchema = z.object({
   id: z.string(),
   label: z.string(),
+  displayName: z.string().optional(),
+  number: z.string().min(1).optional(),
   kind: z.string(),
   floor: z.number().int(),
   rect: z.tuple([z.number(), z.number(), z.number(), z.number()]),

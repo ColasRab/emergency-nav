@@ -608,43 +608,43 @@
       "type": "door"
     },
     "100029": {
-      "label": "Euler",
+      "label": "Euler 105",
       "type": "room"
     },
     "100030": {
-      "label": "Euler door",
+      "label": "Euler 105 door",
       "type": "door"
     },
     "100031": {
-      "label": "Admin Office",
+      "label": "Admin 103",
       "type": "room"
     },
     "100032": {
-      "label": "Admin Office door",
+      "label": "Admin 103 door",
       "type": "door"
     },
     "100033": {
-      "label": "SHS Com Lab",
+      "label": "SBM 104",
       "type": "room"
     },
     "100034": {
-      "label": "SHS Com Lab door",
+      "label": "SBM 104 door",
       "type": "door"
     },
     "100035": {
-      "label": "Computer Lab",
+      "label": "Computer Lab 102",
       "type": "room"
     },
     "100036": {
-      "label": "Computer Lab door",
+      "label": "Computer Lab 102 door",
       "type": "door"
     },
     "100037": {
-      "label": "IT Hub",
+      "label": "ICT 101",
       "type": "room"
     },
     "100038": {
-      "label": "IT Hub door",
+      "label": "ICT 101 door",
       "type": "door"
     }
   }

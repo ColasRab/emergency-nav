@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { NavGraph } from "@/lib/astar";
-import type { Room } from "@/lib/buildings";
+import { roomLabel, type Room } from "@/lib/buildings";
 import {
   applySimilarity,
   type Similarity,
@@ -43,7 +43,7 @@ export default function RoomStartPicker({
       <div className="room-heading">
         <div>
           <p className="eyebrow">Start from the model</p>
-          <h2>Where in {room.label} are you?</h2>
+          <h2>Where in {roomLabel(room)} are you?</h2>
         </div>
         <span className="estimate-badge">Manual position</span>
       </div>
@@ -57,7 +57,7 @@ export default function RoomStartPicker({
           <svg
             viewBox={`-0.15 -0.15 ${width + 0.3} ${depth + 0.3}`}
             role="img"
-            aria-label={`${room.label} room point picker`}
+            aria-label={`${roomLabel(room)} room point picker`}
             onPointerDown={(event) => {
               const svg = event.currentTarget,
                 matrix = svg.getScreenCTM();
@@ -200,7 +200,7 @@ export default function RoomStartPicker({
           </div>
           <p className={valid ? "status-line" : "status-warning"} role="status">
             {valid
-              ? `${name} · ${room.label}. Route uses the modeled furniture, doors and stairs.`
+              ? `${name} · ${roomLabel(room)}. Route uses the modeled furniture, doors and stairs.`
               : "This point is too close to a wall or furniture. Choose a clear space."}
           </p>
           <button disabled={!valid} onClick={() => onStart(room, point, name)}>

@@ -42,7 +42,9 @@ test("building switching clears the current position in the compact window", asy
 }) => {
   await ready(page);
   await choosePlace(page);
-  await expect(page.getByTestId("estimated-place-name")).toHaveText("Marsden");
+  await expect(page.getByTestId("estimated-place-name")).toHaveText(
+    "Marsden 201",
+  );
   await page
     .getByRole("combobox", { name: "Building", exact: true })
     .selectOption("admin");
@@ -52,8 +54,10 @@ test("building switching clears the current position in the compact window", asy
   await expect(page.getByTestId("estimated-place-name")).toHaveText(
     "Position not set",
   );
-  await choosePlace(page, "Euler", "Back right");
-  await expect(page.getByTestId("estimated-place-name")).toHaveText("Euler");
+  await choosePlace(page, "Euler 105", "Back right");
+  await expect(page.getByTestId("estimated-place-name")).toHaveText(
+    "Euler 105",
+  );
 });
 
 test("two sessions share a scoped report within five seconds", async ({
@@ -67,7 +71,7 @@ test("two sessions share a scoped report within five seconds", async ({
   const p = await a.newPage(),
     q = await b.newPage();
   await Promise.all([ready(p), ready(q)]);
-  await choosePlace(p, "Rutherford", "Right door");
+  await choosePlace(p, "Rutherford 203", "Right door");
   await q.getByRole("button", { name: /^Reports/ }).click();
   await p.getByRole("button", { name: /^Reports/ }).click();
   const dialog = p.getByRole("dialog", { name: "Hazard reports", exact: true });

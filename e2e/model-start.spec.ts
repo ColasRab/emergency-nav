@@ -35,7 +35,9 @@ test("compact window keeps only the map, camera and essential controls", async (
     name: "Camera navigation view",
     exact: true,
   });
-  await expect(view.getByTestId("estimated-place-name")).toHaveText("Marsden");
+  await expect(view.getByTestId("estimated-place-name")).toHaveText(
+    "Marsden 201",
+  );
   await expect(view.getByTestId("estimated-place-region")).toHaveText(
     "Back right",
   );
@@ -155,7 +157,7 @@ test("imprecise GPS never overwrites a confirmed door and manual selection resto
   await installGps(page);
   await ready(page);
   await calibrateGps(page);
-  await choosePlace(page, "Marsden", "Right door");
+  await choosePlace(page, "Marsden 201", "Right door");
   await moveGps(page, leftDoor[0], leftDoor[1], 8);
   const marker = page.getByTestId("minimap-user"),
     before = await marker.getAttribute("transform");
@@ -172,7 +174,7 @@ test("imprecise GPS never overwrites a confirmed door and manual selection resto
   await expect(page.getByTestId("estimated-place-name")).toHaveText(
     "Approximate GPS area",
   );
-  await choosePlace(page, "Marsden", "Left door");
+  await choosePlace(page, "Marsden 201", "Left door");
   await expect(page.getByTestId("estimated-place-region")).toHaveText(
     "Left door",
   );
@@ -186,7 +188,7 @@ test("a route reaches the selected room corner point by point and changes destin
 }) => {
   await ready(page);
   await choosePlace(page);
-  await chooseDestination(page, "Marsden · Back left");
+  await chooseDestination(page, "Marsden 201 · Back left");
   await expect(page.getByTestId("minimap-destination")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Start navigation", exact: true }),
@@ -212,9 +214,9 @@ test("a route reaches the selected room corner point by point and changes destin
   await expect(page.locator(".hud-maneuver")).toContainText(
     "reached the selected destination",
   );
-  await chooseDestination(page, "Franklin · Left door");
+  await chooseDestination(page, "Franklin 202 · Left door");
   await expect(page.locator(".navigation-live-status")).toContainText(
-    "To Franklin · Left door",
+    "To Franklin 202 · Left door",
   );
   await expect(next).toBeVisible();
 });
@@ -332,10 +334,12 @@ test("GPS capture can be cancelled and point-and-direction alignment works witho
   await dialog
     .getByRole("button", { name: "Point and direction", exact: true })
     .click();
-  await dialog.getByLabel("Room or area").selectOption({ label: "Marsden" });
+  await dialog
+    .getByLabel("Room or area")
+    .selectOption({ label: "Marsden 201" });
   await dialog
     .getByLabel("Standing position")
-    .selectOption({ label: "Marsden · Back right" });
+    .selectOption({ label: "Marsden 201 · Back right" });
   await dialog.getByLabel("Phone is pointing toward").selectOption("0");
   await dialog
     .getByRole("button", { name: "Use this location", exact: true })
@@ -373,7 +377,7 @@ test("poor GPS reports low confidence while permission denial leaves manual loca
     .click();
   await expect(dialog.getByRole("alert")).toContainText("denied");
   await page.getByRole("button", { name: "Close panel", exact: true }).click();
-  await choosePlace(page, "Marsden", "Right door");
+  await choosePlace(page, "Marsden 201", "Right door");
   await expect(page.getByTestId("estimated-place-region")).toHaveText(
     "Right door",
   );
@@ -503,7 +507,7 @@ test("every floor limits calibration to exactly its two outermost actual doors",
       building: "admin",
       floor: "0",
       left: "Stock Room",
-      right: "IT Hub",
+      right: "ICT 101",
       prefix: "admin-f0-",
     },
     {
@@ -627,7 +631,9 @@ test("phone window fits without scrolling and live-camera mode retains the locat
       return view.locator(".navigation-arrow").count();
     })
     .toBe(1);
-  await expect(view.getByTestId("estimated-place-name")).toHaveText("Marsden");
+  await expect(view.getByTestId("estimated-place-name")).toHaveText(
+    "Marsden 201",
+  );
   const track = await view
     .locator("video")
     .evaluateHandle(

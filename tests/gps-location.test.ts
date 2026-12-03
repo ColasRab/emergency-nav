@@ -24,8 +24,8 @@ import rawGraph from "../public/graphs/ynares-rooms.json";
 const config = buildingSchema.parse(raw),
   graph = parseGraph(rawGraph),
   points = buildingLocationPoints(config, graph),
-  right = points.find((p) => p.label === "Marsden · Right door")!,
-  left = points.find((p) => p.label === "Marsden · Left door")!,
+  right = points.find((p) => p.label === "Marsden 201 · Right door")!,
+  left = points.find((p) => p.label === "Marsden 201 · Left door")!,
   origin: Vec2 = [121.2, 14.6];
 function sample(
   point = right,
@@ -69,7 +69,7 @@ describe("two named GPS locations", () => {
           ).toBe(true);
           expect(pair.map((p) => p.label)).toEqual(
             building.id === "admin"
-              ? ["Stock Room · Door", "IT Hub · Door"]
+              ? ["Stock Room · Door", "ICT 101 · Door"]
               : ["Male Comfort Room · Door", "Female Comfort Room · Door"],
           );
         },

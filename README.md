@@ -5,10 +5,10 @@ Navigation for Admin, Ynares and their connecting campus walkway. The main page 
 ## Use the app
 
 1. Select the building and the floor you are physically on.
-2. For a known starting point, select **Set location**, choose the **Location area** and **Location floor**, then a room and a place such as **Marsden · Right door**, and select **Use this location**. Corners and aisle positions are also available. For an outdoor start, choose **Campus · entrance / exit and walkways**, select **E · Campus entrance / exit** or another named walkway point, set the phone's facing direction on the map and select **Use this outdoor location**.
+2. For a known starting point, select **Set location**, choose the **Location area** and **Location floor**, then a room and a place such as **Marsden 201 · Right door**, and select **Use this location**. Corners and aisle positions are also available. For an outdoor start, choose **Campus · entrance / exit and walkways**, select **E · Campus entrance / exit** or another named walkway point, set the phone's facing direction on the map and select **Use this outdoor location**.
 3. Confirm which way the phone faces. Select **Set destination** and choose a specific door, clear room position, corridor point or stair landing in **either building**, or **E · Campus entrance / exit**. Options are grouped by building and floor. The gold marker is the destination. Use **Expand** on the campus map to read all room labels and view each Ynares floor; use **Room** for a closer indoor view and **Whole campus** to return.
 4. Select **Start navigation** for spoken directions and **Use camera** for the camera direction guide. Follow the modeled route. Select **Reached next point** only when physically there, or use **Set location** to confirm another named point. The model marker does not track walking in this mode.
-5. Select **Calibrate GPS → GPS two points**. Only the selected floor's farthest-left and farthest-right modeled doors are available. The first door defaults to the left; selecting the right door first automatically pairs the left as the second. Record both while standing still. Admin uses **Stock Room ↔ IT Hub**; every Ynares floor uses **Male Comfort Room ↔ Female Comfort Room**. If GPS remains uncertain, choose your recorded door under **I am now standing at**, set the phone's facing direction and select **Use this door position**. This confirms the model door with GPS off. **Point and direction** can still align any known point without GPS.
+5. Select **Calibrate GPS → GPS two points**. Only the selected floor's farthest-left and farthest-right modeled doors are available. The first door defaults to the left; selecting the right door first automatically pairs the left as the second. Record both while standing still. Admin uses **Stock Room ↔ ICT 101**; every Ynares floor uses **Male Comfort Room ↔ Female Comfort Room**. If GPS remains uncertain, choose your recorded door under **I am now standing at**, set the phone's facing direction and select **Use this door position**. This confirms the model door with GPS off. **Point and direction** can still align any known point without GPS.
 
 Choose floors manually. Changing floor stops GPS and clears the old position. Each building and floor has its own saved GPS calibration; record the two end doors on that floor before selecting **Use GPS** there. Earlier building-wide or inner-room GPS setups are not reused. Changing building loads the selected building/floor's own setup.
 
@@ -63,7 +63,18 @@ Keep `.env.local` out of GitHub. Public environment values are embedded during b
 
 ## Models and estimates
 
-The active room reconstructions reproduce the supplied floor plan, with modeled doors, furniture, corridors, fences and stairs. Admin has Stock Room, Euler, Admin Office, SHS Com Lab, Computer Lab and IT Hub. Ynares has three floors, including Marsden on the second floor. **More options** contains model downloads and advanced building tools; the main page stays focused on navigation.
+The supplied room numbers appear in the map, 3D floor labels, location and destination choices, route landmarks and downloadable model bundles:
+
+| Building | Floor | Numbered rooms |
+| --- | --- | --- |
+| Admin | Ground | ICT 101, Computer Lab 102, Admin 103, SBM 104, Euler 105 |
+| Ynares | 1st | Clinic 101, Curie 102, Laboratory 103 |
+| Ynares | 2nd | Marsden 201, Franklin 202, Rutherford 203 |
+| Ynares | 3rd | CLEM 301, Darwin 302/303 |
+
+ICT uses the existing IT Hub room; SBM uses the existing SHS Com Lab room. Stock Room, Faculty Room and comfort rooms keep their names without added numbers. The label update preserves room IDs, geometry, door nodes, graph connections and calibration revision. Saved floor calibration still uses the same physical door points.
+
+The active room reconstructions reproduce the supplied floor plan, with modeled doors, furniture, corridors, fences and stairs. Admin has one floor. Ynares has three floors, including Marsden 201 on the second floor. **More options** contains model downloads and advanced building tools; the main page stays focused on navigation.
 
 Ynares uses confirmed floor-to-floor heights of 3.095 / 3.05 / 2.84 m and relative walking elevations 0 / 3.095 / 6.145 m. Slabs of 0.36 / 0.17 / 0.16 m are already included in those spans. Horizontal dimensions, furniture, door positions, Admin's height and the central entrance are estimated. Destinations include named doors, clear room positions and mapped walkway points. Both endpoints connect through clear aisles, including when they are inside the same room. Reported room hazards also affect temporary destination points. Follow official evacuation signs and staff instructions.
 
@@ -94,7 +105,7 @@ npm run test:e2e
 
 Browser checks use installed Microsoft Edge and port 3010. They cover compact desktop/phone layouts, rendered model pixels, two-door GPS recording and live updates, saved calibration, poor/identical/denied GPS cases, camera cleanup, shared/offline reports and the live Supabase read endpoint. GPS coordinates and camera feeds in these checks are synthetic, not on-site measurements. No fake hazards are added to the live database.
 
-Campus update verification (2026-12-03): 113 unit checks and the production build pass. Twenty navigation browser checks pass, including Marsden → IT Hub → E, E → third-floor Darwin, all-floor map labels, manual building/floor transitions, GPS setup and mocked shared/offline reporting. The separate live Supabase check currently returns HTTP 503; its configured project host does not resolve. The deployed app also reports local mode. Shared syncing needs the Supabase project/URL restored and is not validated by the mocked reporting checks. Run the navigation checks separately with `npm run test:e2e -- --grep-invert "live Supabase"` while that external service is unavailable.
+Campus update verification (2026-12-03): 118 unit checks and the production build pass. Twenty-one navigation browser checks pass, including Marsden → IT Hub → E, E → third-floor Darwin, all-floor map labels, manual building/floor transitions, GPS setup and mocked shared/offline reporting. The separate live Supabase check currently returns HTTP 503; its configured project host does not resolve. The deployed app also reports local mode. Shared syncing needs the Supabase project/URL restored and is not validated by the mocked reporting checks. Run the navigation checks separately with `npm run test:e2e -- --grep-invert "live Supabase"` while that external service is unavailable.
 
 Combined-map screenshots: `reports/campus-combined-map.png`, `reports/campus-route-to-exit.png` and `reports/campus-navigation-mobile.png`. Campus routing checks cover unique node IDs, room furniture attachments in both buildings, ground-only outdoor transitions, destination-building hazards and loss of connectivity when an entrance is missing. Real walking/GPS accuracy and the assumed outdoor route still need on-site validation.
 

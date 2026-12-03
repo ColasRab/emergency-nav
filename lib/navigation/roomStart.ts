@@ -1,5 +1,5 @@
 import type { NavGraph } from "../astar";
-import type { Room } from "../buildings";
+import { roomLabel, type Room } from "../buildings";
 import {
   applySimilarity,
   invertSimilarity,
@@ -165,7 +165,7 @@ export function attachRoomPoints(
     out.zones[base + i] = { label: "Clear aisle point", type: "waypoint" };
   }
   out.zones[base] = {
-    label: `${room.label} — selected point`,
+    label: `${roomLabel(room)} — selected point`,
     type: "model-start",
   };
   const link = (a: number, b: number) => {
@@ -181,7 +181,7 @@ export function attachRoomPoints(
         link(base + i, base + j);
   for (const door of doors) {
     out.zones[base + door.index] = {
-      label: `${room.label} door approach`,
+      label: `${roomLabel(room)} door approach`,
       type: "waypoint",
     };
     link(base + door.index, door.id);

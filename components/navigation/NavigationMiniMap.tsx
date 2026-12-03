@@ -1,6 +1,6 @@
 "use client";
 import { useId, useState } from "react";
-import type { BuildingConfig } from "@/lib/buildings";
+import { roomLabel, type BuildingConfig } from "@/lib/buildings";
 import type { NavGraph } from "@/lib/astar";
 import type { LocationPoint } from "@/lib/position/gpsCalibration";
 import {
@@ -65,7 +65,7 @@ export default function NavigationMiniMap({
     >
       <header>
         <span>
-          <i /> {room ? room.label : config.name}
+          <i /> {room ? roomLabel(room) : config.name}
         </span>
         {place.room && (
           <button
@@ -147,7 +147,7 @@ export default function NavigationMiniMap({
                 strokeWidth={unit * 0.3}
               />
             ))}
-            <title>{r.label}</title>
+            <title>{roomLabel(r)}</title>
           </g>
         ))}
         {route.map(([a, b], i) => (

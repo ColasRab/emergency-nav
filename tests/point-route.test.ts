@@ -139,7 +139,7 @@ it("announces a selected destination and only confirms arrival at a confirmed mo
   const config = buildingSchema.parse(ynares),
     graph = parseGraph(ynaresGraph),
     point = buildingLocationPoints(config, graph).find(
-      (p) => p.label === "Marsden · Back right",
+      (p) => p.label === "Marsden 201 · Back right",
     )!,
     attached = pointRouteGraph(graph, config, point.model, point.floor, point),
     path = [attached.goalId!],

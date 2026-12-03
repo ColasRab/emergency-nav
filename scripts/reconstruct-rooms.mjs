@@ -7,6 +7,7 @@ import { ALL_EXTENSIONS, KHRMaterialsUnlit } from "@gltf-transform/extensions";
 import { dedup, prune, meshopt } from "@gltf-transform/functions";
 import { MeshoptEncoder } from "meshoptimizer";
 import sharp from "sharp";
+import { roomLabel } from "../lib/roomLabels.mjs";
 import { zipSync, strToU8 } from "three/examples/jsm/libs/fflate.module.js";
 
 await MeshoptEncoder.ready;
@@ -237,7 +238,7 @@ for (const spec of manifest.buildings) {
       [x, 0.07, z],
       [width, (width * 240) / 768, 1],
       [-Math.SQRT1_2, 0, 0, Math.SQRT1_2],
-      { role: "label", roomId },
+      { role: "label", roomId, text },
       name,
     );
   }
@@ -893,12 +894,12 @@ for (const spec of manifest.buildings) {
           (x0 + x1) / 2,
           (z0 + z1) / 2,
           f.index,
-          r.label,
+          roomLabel(r),
           "room",
         ),
         doorNodes = [];
       for (const doorX of r.doorXs) {
-        const d = node(doorX, z1, f.index, `${r.label} door`, "door");
+        const d = node(doorX, z1, f.index, `${roomLabel(r)} door`, "door");
         link(centerId, d);
         doorNodes.push(d);
         if (r.kind === "toilet") {
@@ -910,6 +911,8 @@ for (const spec of manifest.buildings) {
       const out = {
         id: r.id,
         label: r.label,
+        ...(r.displayName ? { displayName: r.displayName } : {}),
+        ...(r.number ? { number: r.number } : {}),
         kind: r.kind,
         floor: f.index,
         rect: r.rect,
@@ -923,7 +926,7 @@ for (const spec of manifest.buildings) {
       furniture({ ...r });
       out.obstacles = obstacles.get(r.id) ?? [];
       await label(
-        r.label,
+        roomLabel(r),
         (x0 + x1) / 2,
         z0 + (z1 - z0) * 0.78,
         Math.min(w - 0.55, r.kind === "toilet" ? 3.8 : 5.6),
