@@ -9,6 +9,7 @@ import {
   campusPlacement,
   campusApproach,
   campusRoadWidth,
+  campusRoadPoints,
   campusWaypoints,
   toCampus,
   type CampusBuildings,
@@ -86,7 +87,7 @@ export default function CampusMiniMap({
       <rect x="-28" y="-43" width="63" height="95" fill="#122c2c" />
       <polyline
         data-testid="campus-road"
-        points={campusWaypoints.map((p) => p.model.join(",")).join(" ")}
+        points={campusRoadPoints.map((p) => p.join(",")).join(" ")}
         fill="none"
         stroke="#54766b"
         strokeWidth={campusRoadWidth}
@@ -124,14 +125,16 @@ export default function CampusMiniMap({
           )!.model;
         return (
           <g key={id} data-testid={`campus-building-${id}`}>
-            <line
-              x1={entrance[0]}
-              y1={entrance[1]}
-              x2={approach[0]}
-              y2={approach[1]}
-              stroke="#54766b"
-              strokeWidth="2.5"
-            />
+            {id === "admin" && (
+              <line
+                x1={entrance[0]}
+                y1={entrance[1]}
+                x2={approach[0]}
+                y2={approach[1]}
+                stroke="#54766b"
+                strokeWidth="2.5"
+              />
+            )}
             <polygon
               points={outline.map((p) => toCampus(id, p).join(",")).join(" ")}
               fill="#7c8a9e"
@@ -194,7 +197,7 @@ export default function CampusMiniMap({
                 );
               })}
             <text
-              x={id === "admin" ? -24 : 7}
+              x={id === "admin" ? -24 : campusPlacement.ynares.dx}
               y={id === "admin" ? -32 : 49}
               fontSize={large ? "1.6" : "2.3"}
               fill="#e6f2e4"

@@ -21,12 +21,12 @@ export type CampusBuildings = Record<
  */
 export const campusPlacement = {
   admin: { dx: -13, dz: -10, rotationDeg: 90, scale: 1 },
-  ynares: { dx: 7, dz: 32, rotationDeg: 145, scale: 1 },
+  ynares: { dx: 13, dz: 30, rotationDeg: 145, scale: 1 },
 } as const;
-export const campusRoadWidth = 5;
+export const campusRoadWidth = 6;
 export const campusApproach = { admin: 900003, ynares: 900005 } as const;
 // Ordered along the road: entrance at the top, Admin on the left, then the
-// narrowing bend below Admin leading right toward diagonal Ynares.
+// lower bend below Admin leading right toward diagonal Ynares.
 export const campusWaypoints: LocationPoint[] = [
   {
     id: "campus:entrance",
@@ -85,16 +85,44 @@ export const campusWaypoints: LocationPoint[] = [
     nodeId: 900008,
   },
   {
+    id: "campus:ynares-side-passage",
+    label: "Road passage beside Ynares",
+    buildingId: "campus",
+    floor: 0,
+    model: toCampus("ynares", [5.85, 5]),
+    nodeId: 900009,
+  },
+  {
+    id: "campus:ynares-lobby-corner",
+    label: "Around Ynares entrance projection",
+    buildingId: "campus",
+    floor: 0,
+    model: toCampus("ynares", [5.85, 7.25]),
+    nodeId: 900010,
+  },
+  {
     id: "campus:ynares-approach",
     label: "Ynares entrance approach",
     buildingId: "campus",
     floor: 0,
-    model: [10, 21.5],
+    model: toCampus("ynares", [0, 7.25]),
     nodeId: 900005,
   },
 ];
-export const toCampus = (id: BuildingId, p: Vec2): Vec2 =>
-  applySimilarity(p, campusPlacement[id]);
+export function toCampus(id: BuildingId, p: Vec2): Vec2 {
+  return applySimilarity(p, campusPlacement[id]);
+}
+/** Road surface follows Ynares' front edge. Its central lobby occupies part of
+ * the surface; the walking waypoints above go around the lobby's outside edge.
+ * Local Z=2 is the corridor front, Z=6.5 is the lobby tip in this room model.
+ */
+export const campusRoadPoints: Vec2[] = [
+  ...campusWaypoints
+    .slice(0, campusWaypoints.findIndex((p) => p.nodeId === 900008) + 1)
+    .map((p) => p.model),
+  toCampus("ynares", [14, 5]),
+  toCampus("ynares", [-16, 5]),
+];
 export const fromCampus = (id: BuildingId, p: Vec2): Vec2 =>
   invertSimilarity(p, campusPlacement[id]);
 export const betweenBuildings = (

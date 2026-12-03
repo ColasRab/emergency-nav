@@ -10,6 +10,8 @@ import {
   campusPlacement,
   campusWaypoints,
   campusRoadWidth,
+  campusRoadPoints,
+  fromCampus,
   campusApproach,
 } from "@/lib/navigation/campus";
 import type { CampusView } from "./CampusMiniMap";
@@ -247,24 +249,29 @@ export default function ModelPosePreview({
         marker.position.set(n[0], 0, n[1]);
         scene.add(marker);
       }
-      const roadEdges = points.slice(1).map((n, i) => [points[i], n]);
-      for (const id of ["admin", "ynares"] as const) {
+      const roadSegments = campusRoadPoints.slice(1).map((p, i) => ({
+        a: fromCampus(campus.active, campusRoadPoints[i]),
+        b: fromCampus(campus.active, p),
+        width: campusRoadWidth,
+      }));
+      for (const id of ["admin"] as const) {
         const entrance = campus.buildings[id].graph.exits.find(
           (n) => campus.buildings[id].graph.nodes[n]?.[2] === 0,
         );
         if (entrance !== undefined)
-          roadEdges.push([entrance, campusApproach[id]]);
+          roadSegments.push({
+            a: [graph.nodes[entrance][0], graph.nodes[entrance][1]],
+            b: [
+              graph.nodes[campusApproach[id]][0],
+              graph.nodes[campusApproach[id]][1],
+            ],
+            width: 2.5,
+          });
       }
-      for (const [from, to] of roadEdges) {
-        const a = graph.nodes[from],
-          b = graph.nodes[to],
-          length = Math.hypot(b[0] - a[0], b[1] - a[1]),
+      for (const { a, b, width } of roadSegments) {
+        const length = Math.hypot(b[0] - a[0], b[1] - a[1]),
           walk = new THREE.Mesh(
-            new THREE.BoxGeometry(
-              from >= 900000 && to >= 900000 ? campusRoadWidth : 2.5,
-              0.04,
-              length,
-            ),
+            new THREE.BoxGeometry(width, 0.04, length),
             new THREE.MeshStandardMaterial({ color: "#7a8b83" }),
           );
         walk.position.set((a[0] + b[0]) / 2, -0.05, (a[1] + b[1]) / 2);
